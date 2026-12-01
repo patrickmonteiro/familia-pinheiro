@@ -1,0 +1,125 @@
+/*
+ * Design System — Família Pinheiro 2.0
+ * Fonte única de tokens visuais. Componentes e telas devem usar apenas estas
+ * variáveis (ou os componentes de src/components/ui), nunca valores soltos.
+ *
+ * Tema claro é o padrão (:root). O tema escuro sobrescreve apenas cores e
+ * sombras em body.body--dark, classe aplicada pelo plugin Dark do Quasar.
+ */
+
+:root {
+  /* Cores — marca */
+  --ds-color-primary: #8B4DDB;
+  --ds-color-primary-strong: #7136BD;
+  --ds-color-primary-text: #7136BD; /* primária usada como texto (contraste AA) */
+  --ds-color-on-primary: #FFFFFF;
+  --ds-color-lavender: #F1E8FF;
+  --ds-color-on-lavender: #5B2A9E;
+
+  /* Cores — superfícies e texto */
+  --ds-color-bg: #FAF8FF;
+  --ds-color-surface: #FFFFFF;
+  --ds-color-surface-muted: #F6F2FB;
+  --ds-color-text: #241B30;
+  --ds-color-text-secondary: #756B80;
+  --ds-color-border: #EAE3F0;
+
+  /* Cores — estados */
+  --ds-color-danger: #D1435B;
+  --ds-color-danger-soft: #FDECEF;
+  --ds-color-warning-soft: #FFF6E5;
+  --ds-color-on-warning-soft: #8A5A00;
+
+  /* Cores complementares suaves (indicadores) */
+  --ds-color-pink-soft: #FDECF3;
+  --ds-color-on-pink-soft: #B0306A;
+  --ds-color-green-soft: #E8F6EE;
+  --ds-color-on-green-soft: #23794F;
+  --ds-color-blue-soft: #E8F1FD;
+  --ds-color-on-blue-soft: #2C62B0;
+
+  /* Gradiente — somente em elementos de destaque */
+  --ds-gradient-highlight: linear-gradient(135deg, #8B4DDB 0%, #7136BD 100%);
+
+  /* Tipografia */
+  --ds-font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --ds-font-size-xs: 12px;
+  --ds-font-size-sm: 14px;
+  --ds-font-size-md: 16px;
+  --ds-font-size-lg: 18px;
+  --ds-font-size-xl: 22px;
+  --ds-font-size-2xl: 28px;
+  --ds-font-weight-regular: 400;
+  --ds-font-weight-medium: 500;
+  --ds-font-weight-semibold: 600;
+  --ds-font-weight-bold: 700;
+  --ds-line-height-tight: 1.25;
+  --ds-line-height-base: 1.5;
+
+  /* Espaçamento — múltiplos de 4px */
+  --ds-space-1: 4px;
+  --ds-space-2: 8px;
+  --ds-space-3: 12px;
+  --ds-space-4: 16px;
+  --ds-space-5: 20px;
+  --ds-space-6: 24px;
+  --ds-space-8: 32px;
+  --ds-space-10: 40px;
+  --ds-space-12: 48px;
+
+  /* Bordas e raios */
+  --ds-border-width: 1px;
+  --ds-radius-sm: 8px;
+  --ds-radius-button: 12px;
+  --ds-radius-card: 16px;
+  --ds-radius-full: 999px;
+
+  /* Sombras — suaves */
+  --ds-shadow-sm: 0 1px 2px rgba(36, 27, 48, 0.04), 0 1px 3px rgba(36, 27, 48, 0.06);
+  --ds-shadow-md: 0 4px 16px rgba(36, 27, 48, 0.06);
+  --ds-shadow-highlight: 0 8px 24px rgba(113, 54, 189, 0.25);
+
+  /* Movimento */
+  --ds-duration-fast: 150ms;
+  --ds-duration-base: 250ms;
+  --ds-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Layout */
+  --ds-content-max-width: 720px;
+  --ds-content-max-width-wide: 1040px;
+  --ds-header-height: 64px;
+}
+
+body.body--dark {
+  --ds-color-primary: #A673EC;
+  --ds-color-primary-strong: #8B4DDB;
+  --ds-color-primary-text: #C4A2F5;
+  --ds-color-on-primary: #FFFFFF;
+  --ds-color-lavender: #2D2140;
+  --ds-color-on-lavender: #DCC6FB;
+
+  --ds-color-bg: #15111C;
+  --ds-color-surface: #1F1929;
+  --ds-color-surface-muted: #271F33;
+  --ds-color-text: #F3EEFA;
+  --ds-color-text-secondary: #ABA1B8;
+  --ds-color-border: #352B42;
+
+  --ds-color-danger: #F07A8E;
+  --ds-color-danger-soft: #3A1E26;
+  --ds-color-warning-soft: #352A14;
+  --ds-color-on-warning-soft: #F2C97A;
+
+  --ds-color-pink-soft: #3A1D2B;
+  --ds-color-on-pink-soft: #F5A3C6;
+  --ds-color-green-soft: #16301F;
+  --ds-color-on-green-soft: #8BD8AE;
+  --ds-color-blue-soft: #172739;
+  --ds-color-on-blue-soft: #9CC3F5;
+
+  --ds-gradient-highlight: linear-gradient(135deg, #7A3FCC 0%, #5B2A9E 100%);
+
+  --ds-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --ds-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --ds-shadow-highlight: 0 8px 24px rgba(0, 0, 0, 0.4);
+}

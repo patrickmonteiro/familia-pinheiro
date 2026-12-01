@@ -22,11 +22,13 @@ module.exports = configure(function (ctx) {
     // --> boot files are part of "main.js"
     // https://quasar.dev/quasar-cli/boot-files
     boot: [
+      'tema',
       'axios'
     ],
 
     // https://quasar.dev/quasar-cli/quasar-conf-js#Property%3A-css
     css: [
+      'tokens.css',
       'app.css'
     ],
 
@@ -40,7 +42,6 @@ module.exports = configure(function (ctx) {
       // 'line-awesome',
       // 'roboto-font-latin-ext', // this or either 'roboto-font', NEVER both!
 
-      'roboto-font', // optional, you are not bound to it
       'material-icons' // optional, you are not bound to it
     ],
 
@@ -86,16 +87,18 @@ module.exports = configure(function (ctx) {
     framework: {
       config: {
         brand: {
-          primary: '#a30000',
-          secondary: '#26A69A',
-          accent: '#9C27B0',
+          // Espelha src/css/tokens.css para componentes Quasar que usam `color="..."`.
+          primary: '#8B4DDB',
+          secondary: '#7136BD',
+          accent: '#F1E8FF',
 
-          dark: '#1d1d1d',
+          dark: '#1F1929',
+          'dark-page': '#15111C',
 
-          positive: '#21BA45',
-          negative: '#C10015',
-          info: '#31CCEC',
-          warning: '#F2C037'
+          positive: '#2E9E6A',
+          negative: '#D1435B',
+          info: '#8B4DDB',
+          warning: '#E0A32E'
         }
       },
 
@@ -146,6 +149,11 @@ module.exports = configure(function (ctx) {
       workboxPluginMode: 'GenerateSW', // 'GenerateSW' or 'InjectManifest'
       workboxOptions: {}, // only for GenerateSW
 
+      // Cor do bloco do Windows (o ícone tem fundo claro; o padrão do Quasar é preto)
+      metaVariables: {
+        msapplicationTileColor: '#FAF8FF'
+      },
+
       // for the custom service worker ONLY (/src-pwa/custom-service-worker.[js|ts])
       // if using workbox in InjectManifest mode
       chainWebpackCustomSW (chain) {
@@ -159,8 +167,8 @@ module.exports = configure(function (ctx) {
         description: 'App da Família Pinheiro',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#EDEFEB',
-        theme_color: '#EDEFEB',
+        background_color: '#FAF8FF',
+        theme_color: '#FAF8FF',
         icons: [
           {
             src: 'icons/icon-128x128.png',
@@ -186,6 +194,18 @@ module.exports = configure(function (ctx) {
             src: 'icons/icon-512x512.png',
             sizes: '512x512',
             type: 'image/png'
+          },
+          {
+            src: 'icons/icon-maskable-512x512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable'
+          },
+          {
+            src: 'icons/icon-monochrome-512x512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'monochrome'
           }
         ]
       }

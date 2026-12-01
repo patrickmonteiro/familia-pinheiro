@@ -8,19 +8,21 @@
   "scripts": {
     "lint": "eslint --ext .js,.vue ./",
     "test": "echo \"No test specified\" && exit 0",
-    "icon": "icongenie generate -m pwa -i icon.png --theme-color  EDEFEB --padding 0,0 --skip-trim"
+    "icon": "icongenie generate -m pwa -i icon.png --theme-color FAF8FF --padding 0,0 --skip-trim && icongenie generate -m pwa -i icon.png -f svg --theme-color 8B4DDB --skip-trim"
   },
   "dependencies": {
-    "@quasar/extras": "^1.0.0",
+    "@fontsource-variable/inter": "^5.3.0",
+    "@quasar/extras": "^1.18.0",
     "axios": "^0.21.1",
-    "core-js": "^3.6.5",
-    "quasar": "^2.0.0",
-    "vue": "^3.0.0",
-    "vue-router": "^4.0.0"
+    "core-js": "^3.49.0",
+    "quasar": "^2.36.0",
+    "vue": "^3.5.0",
+    "vue-router": "^4.6.0"
   },
   "devDependencies": {
     "@babel/eslint-parser": "^7.13.14",
-    "@quasar/app": "^3.0.0",
+    "@quasar/app-webpack": "^3.15.1",
+    "babel-loader": "^10.1.1",
     "eslint": "^7.14.0",
     "eslint-config-standard": "^16.0.2",
     "eslint-plugin-import": "^2.19.1",
@@ -31,15 +33,15 @@
     "workbox-webpack-plugin": "^6.0.0"
   },
   "browserslist": [
-    "last 10 Chrome versions",
-    "last 10 Firefox versions",
-    "last 4 Edge versions",
-    "last 7 Safari versions",
-    "last 8 Android versions",
-    "last 8 ChromeAndroid versions",
-    "last 8 FirefoxAndroid versions",
-    "last 10 iOS versions",
-    "last 5 Opera versions"
+    "Chrome >= 88",
+    "Edge >= 94",
+    "Firefox >= 87",
+    "Safari >= 13",
+    "iOS >= 13",
+    "Android >= 88",
+    "ChromeAndroid >= 88",
+    "FirefoxAndroid >= 95",
+    "Opera >= 78"
   ],
   "engines": {
     "node": ">= 12.22.1",
