@@ -147,7 +147,11 @@ module.exports = configure(function (ctx) {
     // https://quasar.dev/quasar-cli/developing-pwa/configuring-pwa
     pwa: {
       workboxPluginMode: 'GenerateSW', // 'GenerateSW' or 'InjectManifest'
-      workboxOptions: {}, // only for GenerateSW
+      // skipWaiting: a versão nova assume sozinha (o app recarrega em
+      // register-service-worker.js). Sem isso, PWAs abertos ficavam presos na antiga.
+      workboxOptions: {
+        skipWaiting: true
+      }, // only for GenerateSW
 
       // Cor do bloco do Windows (o ícone tem fundo claro; o padrão do Quasar é preto)
       metaVariables: {
