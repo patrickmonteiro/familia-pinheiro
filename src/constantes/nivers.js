@@ -66,6 +66,7 @@ export default function useNiver () {
       mes: '07',
       descricao: 'Julho',
       pessoas: [
+        { dia: '02', nome: 'Ewerton' },
         { dia: '03', nome: 'Letícia' },
         { dia: '11', nome: 'Geovanni' },
         { dia: '31', nome: 'Geraldo' }
@@ -84,6 +85,7 @@ export default function useNiver () {
       descricao: 'Setembro',
       pessoas: [
         { dia: '07', nome: 'M.Jeeep' },
+        { dia: '14', nome: 'Noah' },
         { dia: '18', nome: 'Julia' },
         { dia: '18', nome: 'Zeca' },
         { dia: '23', nome: 'Thiaguinho' }
@@ -104,6 +106,7 @@ export default function useNiver () {
       pessoas: [
         { dia: '01', nome: 'Ricardo' },
         { dia: '09', nome: 'Samuel' },
+        { dia: '18', nome: 'Rafaelly' },
         { dia: '19', nome: 'Luis' },
         { dia: '29', nome: 'Adilson Marcelino' }
       ]

@@ -5,9 +5,26 @@
       <p class="ds-caption">{{ totalPessoas }} pessoas da família</p>
     </header>
 
+    <AppField
+      v-model="busca"
+      class="busca"
+      icon="search"
+      placeholder="Buscar por nome"
+      aria-label="Buscar por nome"
+      clearable
+      autocomplete="off"
+    />
+
+    <EmptyState
+      v-if="buscando && !mesesFiltrados.length"
+      icon="search_off"
+      title="Ninguém encontrado"
+      :description="`Nenhum aniversário com “${busca.trim()}”.`"
+    />
+
     <div class="meses">
       <AppCard
-        v-for="(niver, indice) in aniversarios"
+        v-for="(niver, indice) in mesesFiltrados"
         :key="niver.mes"
         :class="['ds-animate-in', { 'mes--atual': Number(niver.mes) === mesAtual }]"
         :style="{ animationDelay: `${Math.min(indice, 6) * 40}ms` }"
@@ -39,16 +56,23 @@
 </template>
 
 <script>
-import { defineComponent, computed } from 'vue'
+import { defineComponent, computed, ref } from 'vue'
 import useNiver from 'src/constantes/nivers'
 import useLembretes from 'src/composables/useLembretes'
 import AppCard from 'components/ui/AppCard.vue'
 import AppAvatar from 'components/ui/AppAvatar.vue'
 import AppBadge from 'components/ui/AppBadge.vue'
+import AppField from 'components/ui/AppField.vue'
+import EmptyState from 'components/ui/EmptyState.vue'
+
+// Minúsculas e sem acentos, para "leticia" encontrar "Letícia".
+function normalizar (texto) {
+  return (texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+}
 
 export default defineComponent({
   name: 'PageNiver',
-  components: { AppCard, AppAvatar, AppBadge },
+  components: { AppCard, AppAvatar, AppBadge, AppField, EmptyState },
   setup () {
     const { aniversarios } = useNiver()
     const { estado } = useLembretes()
@@ -56,12 +80,29 @@ export default defineComponent({
     const totalPessoas = aniversarios.reduce((total, mes) => total + mes.pessoas.length, 0)
     const mesAtual = computed(() => estado.hoje.getMonth() + 1)
 
+    const busca = ref('')
+    const termo = computed(() => normalizar(busca.value))
+    const buscando = computed(() => termo.value.length > 0)
+
+    // Durante a busca, mostra só as pessoas que batem e esconde os meses vazios.
+    const mesesFiltrados = computed(() => {
+      if (!buscando.value) return aniversarios
+      return aniversarios
+        .map(mes => ({
+          ...mes,
+          pessoas: mes.pessoas.filter(pessoa => normalizar(pessoa.nome).includes(termo.value))
+        }))
+        .filter(mes => mes.pessoas.length)
+    })
+
     function ehHoje (mes, dia) {
       return Number(mes) === mesAtual.value && Number(dia) === estado.hoje.getDate()
     }
 
     return {
-      aniversarios,
+      mesesFiltrados,
+      busca,
+      buscando,
       totalPessoas,
       mesAtual,
       ehHoje
@@ -71,6 +112,10 @@ export default defineComponent({
 </script>
 
 <style scoped>
+.busca {
+  margin-bottom: var(--ds-space-4);
+}
+
 .meses {
   display: grid;
   grid-template-columns: 1fr;
