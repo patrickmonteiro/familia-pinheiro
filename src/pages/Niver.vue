@@ -40,7 +40,14 @@
           <AppBadge :label="niver.pessoas.length" variant="soft" />
         </template>
 
-        <div v-for="pessoa in niver.pessoas" :key="`${pessoa.dia}-${pessoa.nome}`" class="ds-row">
+        <button
+          v-for="pessoa in niver.pessoas"
+          :key="`${pessoa.dia}-${pessoa.nome}`"
+          type="button"
+          class="ds-row ds-row--clicavel"
+          :aria-label="`Ver detalhes de ${pessoa.nome}`"
+          @click="abrir(niver.mes, pessoa)"
+        >
           <AppAvatar
             :label="pessoa.dia"
             :variant="ehHoje(niver.mes, pessoa.dia) ? 'primary' : 'lavender'"
@@ -49,9 +56,12 @@
             <div class="ds-row__title">{{ pessoa.nome }}</div>
           </div>
           <AppBadge v-if="ehHoje(niver.mes, pessoa.dia)" label="Hoje 🎉" variant="primary" />
-        </div>
+          <q-icon name="chevron_right" size="20px" class="ds-row__seta" />
+        </button>
       </AppCard>
     </div>
+
+    <PessoaDetalhes v-model="detalhesAbertos" :pessoa="selecionada" />
   </q-page>
 </template>
 
@@ -64,6 +74,7 @@ import AppAvatar from 'components/ui/AppAvatar.vue'
 import AppBadge from 'components/ui/AppBadge.vue'
 import AppField from 'components/ui/AppField.vue'
 import EmptyState from 'components/ui/EmptyState.vue'
+import PessoaDetalhes from 'components/pessoa/PessoaDetalhes.vue'
 
 // Minúsculas e sem acentos, para "leticia" encontrar "Letícia".
 function normalizar (texto) {
@@ -72,7 +83,7 @@ function normalizar (texto) {
 
 export default defineComponent({
   name: 'PageNiver',
-  components: { AppCard, AppAvatar, AppBadge, AppField, EmptyState },
+  components: { AppCard, AppAvatar, AppBadge, AppField, EmptyState, PessoaDetalhes },
   setup () {
     const { aniversarios } = useNiver()
     const { estado } = useLembretes()
@@ -95,12 +106,29 @@ export default defineComponent({
         .filter(mes => mes.pessoas.length)
     })
 
+    const detalhesAbertos = ref(false)
+    const selecionada = ref(null)
+
+    function abrir (mes, pessoa) {
+      selecionada.value = {
+        nome: pessoa.nome,
+        mes: Number(mes),
+        dia: Number(pessoa.dia),
+        ano: pessoa.ano ? Number(pessoa.ano) : null,
+        foto: pessoa.foto || null
+      }
+      detalhesAbertos.value = true
+    }
+
     function ehHoje (mes, dia) {
       return Number(mes) === mesAtual.value && Number(dia) === estado.hoje.getDate()
     }
 
     return {
       mesesFiltrados,
+      detalhesAbertos,
+      selecionada,
+      abrir,
       busca,
       buscando,
       totalPessoas,

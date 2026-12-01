@@ -40,6 +40,7 @@
           :key="ocorrencia.id"
           :ocorrencia="ocorrencia"
           celebrando
+          @click="abrir(ocorrencia)"
         />
       </AppCard>
 
@@ -62,6 +63,7 @@
           v-for="ocorrencia in listaProximos"
           :key="ocorrencia.id"
           :ocorrencia="ocorrencia"
+          @click="abrir(ocorrencia)"
         />
 
         <AppButton
@@ -75,11 +77,13 @@
         />
       </AppCard>
     </div>
+
+    <PessoaDetalhes v-model="detalhesAbertos" :pessoa="selecionada" />
   </q-page>
 </template>
 
 <script>
-import { defineComponent, computed } from 'vue'
+import { defineComponent, computed, ref } from 'vue'
 import useLembretes from 'src/composables/useLembretes'
 import { resumoDashboard } from 'src/services/aniversarios'
 import AppCard from 'components/ui/AppCard.vue'
@@ -88,12 +92,13 @@ import EmptyState from 'components/ui/EmptyState.vue'
 import StatCard from 'components/dashboard/StatCard.vue'
 import AniversarioItem from 'components/dashboard/AniversarioItem.vue'
 import ProximoAniversarioCard from 'components/dashboard/ProximoAniversarioCard.vue'
+import PessoaDetalhes from 'components/pessoa/PessoaDetalhes.vue'
 
 const LIMITE_LISTA = 6
 
 export default defineComponent({
   name: 'PageIndex',
-  components: { AppCard, AppButton, EmptyState, StatCard, AniversarioItem, ProximoAniversarioCard },
+  components: { AppCard, AppButton, EmptyState, StatCard, AniversarioItem, ProximoAniversarioCard, PessoaDetalhes },
   setup () {
     // estado.hoje é atualizado na virada do dia e ao voltar para o app.
     const { estado } = useLembretes()
@@ -108,7 +113,15 @@ export default defineComponent({
 
     const listaProximos = computed(() => resumo.value.proximos.slice(0, LIMITE_LISTA))
 
-    return { resumo, estatisticas, listaProximos, LIMITE_LISTA }
+    const detalhesAbertos = ref(false)
+    const selecionada = ref(null)
+
+    function abrir (ocorrencia) {
+      selecionada.value = ocorrencia
+      detalhesAbertos.value = true
+    }
+
+    return { resumo, estatisticas, listaProximos, LIMITE_LISTA, detalhesAbertos, selecionada, abrir }
   }
 })
 </script>

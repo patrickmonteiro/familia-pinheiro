@@ -124,6 +124,38 @@ body,
   min-width: 0;
 }
 
+/* Linha que abre detalhes: <button> sem a aparência de botão. */
+.ds-row--clicavel {
+  width: 100%;
+  margin: 0;
+  padding-left: var(--ds-space-2);
+  padding-right: var(--ds-space-2);
+  border: 0;
+  border-radius: var(--ds-radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--ds-duration-fast) var(--ds-ease);
+}
+
+.ds-row--clicavel:hover,
+.ds-row--clicavel:focus-visible {
+  background: var(--ds-color-surface-muted);
+  outline: none;
+}
+
+.ds-row--clicavel + .ds-row--clicavel {
+  border-top: var(--ds-border-width) solid var(--ds-color-border);
+  border-radius: 0;
+}
+
+.ds-row__seta {
+  color: var(--ds-color-text-secondary);
+  flex-shrink: 0;
+}
+
 .ds-row__title {
   font-size: var(--ds-font-size-md);
   font-weight: var(--ds-font-weight-medium);

@@ -1,5 +1,9 @@
 <template>
-  <div class="ds-row aniversario-item">
+  <button
+    type="button"
+    class="ds-row ds-row--clicavel aniversario-item"
+    :aria-label="`Ver detalhes de ${ocorrencia.nome}`"
+  >
     <AppAvatar
       :src="ocorrencia.foto || ''"
       :alt="ocorrencia.foto ? ocorrencia.nome : ''"
@@ -17,7 +21,8 @@
       :label="textoDias(ocorrencia.diasAte)"
       :aria-label="`Faltam ${ocorrencia.diasAte} dias`"
     />
-  </div>
+    <q-icon name="chevron_right" size="20px" class="ds-row__seta" />
+  </button>
 </template>
 
 <script>
