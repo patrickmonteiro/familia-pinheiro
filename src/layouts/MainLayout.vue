@@ -101,12 +101,19 @@ export default defineComponent({
     onMounted(() => {
       iniciarLembretes()
 
-      // Solução para recarregar Safari quando não encontrar arquivos JS
+      // Solução para recarregar Safari quando não encontrar arquivos JS.
+      // Recarrega no máximo uma vez a cada 30s, para não entrar em loop
+      // se o arquivo continuar indisponível (ex.: offline).
       window.addEventListener('error', (e) => {
         const srcError = (e.target && e.target.src) || ''
-        if (srcError.includes('/js/')) {
-          window.location.reload()
-        }
+        if (!srcError.includes('/js/')) return
+
+        const chave = 'recarga-chunk'
+        const ultima = Number(sessionStorage.getItem(chave) || 0)
+        if (Date.now() - ultima < 30000) return
+
+        sessionStorage.setItem(chave, String(Date.now()))
+        window.location.reload()
       }, true)
     })
 

@@ -1,6 +1,18 @@
 import { register } from 'register-service-worker'
 import { Dialog } from 'quasar'
 
+let dialogoAberto = false
+let recarregando = false
+
+// Quando o service worker novo assume o controle, recarrega uma única vez.
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (recarregando) return
+    recarregando = true
+    window.location.reload()
+  })
+}
+
 // The ready(), registered(), cached(), updatefound() and updated()
 // events passes a ServiceWorkerRegistration instance in their arguments.
 // ServiceWorkerRegistration: https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerRegistration
@@ -28,24 +40,32 @@ register(process.env.SERVICE_WORKER_FILE, {
     // console.log('New content is downloading.')
   },
 
-  updated (/* registration */) {
-    console.log('updated')
-    setTimeout(() => {
-      Dialog.create({
-        title: 'Atualizações Disponíveis',
-        message: 'Por favor recarregue seu app para aplicar a atualização e ter os novos recursos disponíveis.',
-        persistent: true,
-        ok: {
-          push: true,
-          label: 'Atualizar',
-          color: 'positive',
-          icon: 'mdi-cellphone-arrow-down'
-        }
-      }).onOk(() => {
-        location.reload(true)
-      })
-    }, 3000)
-    // console.log('New content is available; please refresh.')
+  updated (registration) {
+    // A versão nova fica em "waiting" até receber SKIP_WAITING (padrão do GenerateSW).
+    // Só recarregar não basta: a versão antiga continua no controle e, a cada
+    // carregamento, este evento dispara de novo, deixando o diálogo em loop.
+    if (dialogoAberto) return
+    dialogoAberto = true
+
+    Dialog.create({
+      title: 'Atualização disponível',
+      message: 'Há uma nova versão do app. Toque em Atualizar para aplicá-la.',
+      persistent: true,
+      ok: {
+        push: true,
+        label: 'Atualizar',
+        color: 'positive',
+        icon: 'system_update'
+      }
+    }).onOk(() => {
+      const esperando = registration && registration.waiting
+      if (esperando) {
+        // Recarrega quando a versão nova assumir (evento controllerchange abaixo).
+        esperando.postMessage({ type: 'SKIP_WAITING' })
+      } else {
+        window.location.reload()
+      }
+    })
   },
 
   offline () {
