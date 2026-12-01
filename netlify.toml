@@ -1,0 +1,12 @@
+# Configuração lida pelo Netlify a partir da raiz do repositório.
+# Comando de build e pasta publicada continuam definidos no painel.
+
+[build.environment]
+  # babel-loader 10 exige Node >= 18.20; o painel estava preso no Node 16.
+  NODE_VERSION = "22"
+
+# Router em modo history: qualquer rota cai no index.html.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
