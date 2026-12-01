@@ -76,6 +76,7 @@ export default function useNiver () {
       mes: '08',
       descricao: 'Agosto',
       pessoas: [
+        { dia: '03', nome: 'Gabriel' },
         { dia: '12', nome: 'Waldener Jr' },
         { dia: '13', nome: 'Camila' }
       ]
