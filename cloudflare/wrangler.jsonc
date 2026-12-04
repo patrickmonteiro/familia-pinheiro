@@ -6,6 +6,8 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
+  // Sem URLs de prévia por versão: só a URL de produção do workers.dev.
+  "preview_urls": false,
   "observability": { "enabled": true },
 
   // 11:00 UTC = 08:00 em Brasília (America/Sao_Paulo é UTC-3 o ano todo,
