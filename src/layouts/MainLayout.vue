@@ -20,7 +20,6 @@
           >
             <span class="app-nav__icon">
               <q-icon :name="item.icone" />
-              <span v-if="item.alerta" class="app-nav__dot" />
             </span>
             <span>{{ item.label }}</span>
           </router-link>
@@ -34,14 +33,14 @@
             :aria-label="escuro ? 'Usar tema claro' : 'Usar tema escuro'"
             @click="alternarTema"
           />
+          <!-- Central de avisos -->
           <AppButton
-            v-if="!desktop"
             variant="ghost"
             icon-only
             icon="notifications"
-            to="/avisos"
+            to="/central"
             class="app-header__sino"
-            :aria-label="naoLidos ? `Avisos, ${naoLidos} não lidos` : 'Avisos'"
+            :aria-label="naoLidos ? `Central de avisos, ${naoLidos} não lidos` : 'Central de avisos'"
           >
             <span v-if="naoLidos" class="app-header__ponto" aria-hidden="true" />
           </AppButton>
@@ -60,7 +59,6 @@
         >
           <span class="app-nav__icon">
             <q-icon :name="item.icone" />
-            <span v-if="item.alerta" class="app-nav__dot" />
           </span>
           <span class="app-nav__label">{{ item.label }}</span>
         </router-link>
@@ -95,7 +93,7 @@ export default defineComponent({
     const navegacao = computed(() => [
       { to: '/', label: 'Início', icone: 'home' },
       { to: '/niver', label: 'Aniversários', icone: 'cake' },
-      { to: '/avisos', label: 'Avisos', icone: 'notifications', alerta: naoLidos.value > 0 }
+      { to: '/avisos', label: 'Avisos', icone: 'notifications_active' }
     ])
 
     onMounted(() => {
@@ -239,17 +237,6 @@ export default defineComponent({
   font-size: 24px;
 }
 
-.app-nav__dot {
-  position: absolute;
-  top: 0;
-  right: -2px;
-  width: 8px;
-  height: 8px;
-  border-radius: var(--ds-radius-full);
-  background: var(--ds-color-danger);
-  box-shadow: 0 0 0 2px var(--ds-color-surface);
-}
-
 /* Topo (desktop) */
 .app-nav--top {
   gap: var(--ds-space-1);
@@ -318,8 +305,4 @@ export default defineComponent({
   color: var(--ds-color-primary);
 }
 
-.app-nav--bottom .app-nav__dot {
-  top: 2px;
-  right: 14px;
-}
 </style>

@@ -1,11 +1,12 @@
 import { reactive, computed, readonly } from 'vue'
 import { ler, gravar } from 'src/services/storage'
 import { aniversariosProximos, inicioDoDia, paraISO } from 'src/services/aniversarios'
-import { statusNotificacoes, solicitarPermissao, STATUS } from 'src/services/notificacoes/suporte'
-import { canalNavegador, entregar } from 'src/services/notificacoes/canais'
 
 // Estado único (singleton de módulo) compartilhado por layout e páginas.
 // Persistido em localStorage; nada sai do dispositivo.
+//
+// Alimenta a Central de avisos (/central). As notificações do sistema vêm do
+// Web Push (usePushNotifications), não daqui.
 
 const CHAVES = {
   config: 'fp.lembretes.config.v1',
@@ -13,31 +14,18 @@ const CHAVES = {
   avisos: 'fp.avisos.v1'
 }
 
-export const OPCOES_ANTECEDENCIA = [
-  { valor: 0, label: 'No dia' },
-  { valor: 1, label: '1 dia antes' },
-  { valor: 3, label: '3 dias antes' },
-  { valor: 7, label: '7 dias antes' }
-]
-
 const MAX_AVISOS = 100
 const DIAS_RETENCAO = 60
 
 const CONFIG_PADRAO = {
-  antecedencias: [0, 1, 3, 7],
-  notificacoesNavegador: false
+  antecedencias: [0, 1, 3, 7]
 }
 
 const estado = reactive({
   hoje: inicioDoDia(),
   config: { ...CONFIG_PADRAO, ...ler(CHAVES.config, {}) },
-  avisos: ler(CHAVES.avisos, []),
-  statusNotificacoes: statusNotificacoes()
+  avisos: ler(CHAVES.avisos, [])
 })
-
-function salvarConfig () {
-  gravar(CHAVES.config, estado.config)
-}
 
 function salvarAvisos () {
   gravar(CHAVES.avisos, estado.avisos)
@@ -80,7 +68,6 @@ function podar (historico, hoje) {
 // "3 dias antes", e a chave pessoa|data|antecedência impede repetições.
 export function verificar () {
   estado.hoje = inicioDoDia()
-  estado.statusNotificacoes = statusNotificacoes()
 
   // Relê do storage para respeitar o que outra aba já registrou.
   const historico = ler(CHAVES.historico, {})
@@ -105,10 +92,6 @@ export function verificar () {
   podar(historico, estado.hoje)
   gravar(CHAVES.historico, historico)
   salvarAvisos()
-
-  if (novos.length && estado.config.notificacoesNavegador) {
-    entregar(novos, [canalNavegador])
-  }
 }
 
 let iniciado = false
@@ -148,30 +131,6 @@ export function iniciarLembretes () {
 export default function useLembretes () {
   const naoLidos = computed(() => estado.avisos.filter(aviso => !aviso.lido).length)
 
-  function alternarAntecedencia (valor, ativo) {
-    const atual = new Set(estado.config.antecedencias)
-    ativo ? atual.add(valor) : atual.delete(valor)
-    estado.config.antecedencias = [...atual].sort((a, b) => a - b)
-    salvarConfig()
-    verificar()
-  }
-
-  // Deve ser chamada a partir de um clique (exigência de iOS e Safari).
-  async function ativarNotificacoes () {
-    const status = await solicitarPermissao()
-    estado.statusNotificacoes = status
-    if (status === STATUS.PERMITIDO) {
-      estado.config.notificacoesNavegador = true
-      salvarConfig()
-    }
-    return status
-  }
-
-  function definirNotificacoesNavegador (ativo) {
-    estado.config.notificacoesNavegador = ativo && estado.statusNotificacoes === STATUS.PERMITIDO
-    salvarConfig()
-  }
-
   function marcarLido (id, lido = true) {
     const aviso = estado.avisos.find(a => a.id === id)
     if (aviso) {
@@ -195,9 +154,6 @@ export default function useLembretes () {
   return {
     estado: readonly(estado),
     naoLidos,
-    alternarAntecedencia,
-    ativarNotificacoes,
-    definirNotificacoesNavegador,
     marcarLido,
     marcarTodosLidos,
     limparAvisos
