@@ -89,6 +89,8 @@ describe('buildBirthdayMessage', () => {
     expect(message.title).toBe('🎂 Hoje é aniversário!')
     expect(message.body).toBe('Hoje é aniversário de Maria Pinheiro! Não esqueça de mandar uma mensagem e desejar muitas felicidades!')
     expect(message.url).toBe('/niver')
+    expect(message.data).toBe('2027-01-01')
+    expect(message.aniversarios).toEqual([{ id: 'Maria Pinheiro', nome: 'Maria Pinheiro' }])
   })
 
   it('vários aniversariantes', () => {

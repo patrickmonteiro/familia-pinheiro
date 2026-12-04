@@ -121,7 +121,14 @@ export interface NotificationMessage {
   body: string
   url: string
   tag: string
+  // Usados pelo app para registrar a notificação na Central de avisos sem
+  // duplicar o aviso local do mesmo aniversário (chave id|data|0).
+  data?: string // YYYY-MM-DD (Brasília)
+  aniversarios?: Array<{ id: string, nome: string }>
 }
+
+// Limite para o payload criptografado ficar bem abaixo dos 4 KB do Web Push.
+const MAX_ANIVERSARIOS_NO_PAYLOAD = 20
 
 function joinNames (names: string[]): string {
   return names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}`
@@ -129,7 +136,12 @@ function joinNames (names: string[]): string {
 
 // Uma notificação por dia, mesmo com vários aniversariantes.
 export function buildBirthdayMessage (people: Person[], date: CalendarDate): NotificationMessage {
-  const base = { url: '/niver', tag: `aniversarios-${date.iso}` }
+  const base = {
+    url: '/niver',
+    tag: `aniversarios-${date.iso}`,
+    data: date.iso,
+    aniversarios: people.slice(0, MAX_ANIVERSARIOS_NO_PAYLOAD).map(person => ({ id: person.id, nome: person.name }))
+  }
   if (people.length === 1) {
     return {
       ...base,

@@ -68,6 +68,8 @@
     <q-page-container>
       <router-view />
     </q-page-container>
+
+    <ConfeteAniversario />
   </q-layout>
 </template>
 
@@ -77,11 +79,12 @@ import { useQuasar } from 'quasar'
 import useLembretes, { iniciarLembretes } from 'src/composables/useLembretes'
 import useTema from 'src/composables/useTema'
 import AppButton from 'components/ui/AppButton.vue'
+import ConfeteAniversario from 'components/pessoa/ConfeteAniversario.vue'
 
 export default defineComponent({
   name: 'MainLayout',
 
-  components: { AppButton },
+  components: { AppButton, ConfeteAniversario },
 
   setup () {
     const $q = useQuasar()
