@@ -17,9 +17,9 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "familia-pinheiro-push",
-      // Substitua pelo id retornado por `npx wrangler d1 create familia-pinheiro-push`.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_name": "familia-pinheiro-db",
+      // Banco criado com `npx wrangler d1 create familia-pinheiro-db`.
+      "database_id": "543c45b7-a0e6-493e-aa2f-20022d00b836",
       "migrations_dir": "migrations"
     }
   ],
@@ -39,6 +39,6 @@
     "APP_URL": "https://familia-pinheiro.netlify.app",
     "VAPID_SUBJECT": "https://familia-pinheiro.netlify.app",
     // Cole aqui a chave PÚBLICA gerada por `npm run vapid` (a mesma do Netlify).
-    "VAPID_PUBLIC_KEY": ""
+    "VAPID_PUBLIC_KEY": "BPA_hirHT674czmdwNmOP-cWrlZG6ouGIlc6iAKezazoXiT10e2wlfQd9alFskf1S5b2tEv34Kv1xn3l9-b1wWM"
   }
 }

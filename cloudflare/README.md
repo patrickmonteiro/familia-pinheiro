@@ -132,14 +132,17 @@ npm install
 npx wrangler login
 ```
 
-### 1. Criar o banco D1
+### 1. Banco D1
+
+O banco já existe: `familia-pinheiro-db` (id `543c45b7-a0e6-493e-aa2f-20022d00b836`),
+configurado em `wrangler.jsonc` (`d1_databases[0]`). O id não é segredo. Para recriar
+em outra conta:
 
 ```bash
-npx wrangler d1 create familia-pinheiro-push
+npx wrangler d1 create familia-pinheiro-db
 ```
 
-Copie o `database_id` retornado para `wrangler.jsonc` (`d1_databases[0].database_id`,
-no lugar de `00000000-...`) e faça commit. O id não é segredo.
+e troque o `database_id` no `wrangler.jsonc` pelo id retornado.
 
 ### 2. Executar as migrations
 
@@ -198,7 +201,7 @@ funciona normalmente. O comando de build e a pasta publicada no Netlify não mud
 
 ### 6. Binding do D1
 
-Já está declarado em `wrangler.jsonc` (`binding: "DB"`). Basta o `database_id` do passo 1.
+Já está declarado em `wrangler.jsonc` (`binding: "DB"`). O `database_id` está configurado (passo 1).
 
 ### 7. Deploy pelo GitHub (Workers Builds)
 
@@ -209,7 +212,7 @@ No painel da Cloudflare: **Workers & Pages → Create → Import a repository**:
 3. **Root directory:** `cloudflare`
 4. **Build command:** deixe vazio. As dependências são instaladas pelo `package-lock.json`.
 5. **Deploy command:** `npm run deploy`
-   (equivale a `wrangler d1 migrations apply familia-pinheiro-push --remote && wrangler deploy`:
+   (equivale a `wrangler d1 migrations apply familia-pinheiro-db --remote && wrangler deploy`:
    aplica as migrations pendentes, que nunca são destrutivas, e publica.)
 6. **Branch de produção:** `master`.
 7. Opcional: em *Build watch paths*, inclua só `cloudflare/*` para mudanças no frontend
@@ -285,7 +288,7 @@ num SQLite em memória (`node:sqlite`).
 6. Envio real para uma data com aniversário. Atenção: notifica **todos** os inscritos,
    uma única vez por data, por causa da idempotência:
    `-d '{"date":"2027-01-29"}'`
-7. Histórico: `npx wrangler d1 execute familia-pinheiro-push --remote --command "SELECT * FROM notification_logs ORDER BY id DESC LIMIT 20"`
+7. Histórico: `npx wrangler d1 execute familia-pinheiro-db --remote --command "SELECT * FROM notification_logs ORDER BY id DESC LIMIT 20"`
 8. Logs do cron: painel → Worker → *Logs* (observability ligada) ou `npx wrangler tail`.
 
 ## Manutenção
