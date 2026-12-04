@@ -53,8 +53,68 @@
       </AppCard>
 
       <div class="ds-stack configuracoes">
+        <!-- Notificações push (chegam com o app fechado) -->
+        <AppCard title="Notificações de aniversário" icon="cake" class="ds-animate-in" style="animation-delay: 60ms">
+          <template v-if="push.status.value === STATUS_PUSH.ATIVADO" #actions>
+            <AppBadge variant="soft" label="Ativadas" />
+          </template>
+
+          <p class="ds-body q-mt-none q-mb-md">
+            Receba lembretes quando alguém da família estiver fazendo aniversário.
+          </p>
+
+          <div v-if="avisoPush" class="callout" :class="`callout--${avisoPush.tom}`">
+            <q-icon :name="avisoPush.icone" size="20px" class="callout__icone" />
+            <p class="callout__texto">{{ avisoPush.texto }}</p>
+          </div>
+
+          <template v-else-if="push.status.value === STATUS_PUSH.ATIVADO">
+            <p class="ds-caption q-mt-none q-mb-md">
+              Você vai receber um aviso às 8h nos dias de aniversário, mesmo com o app fechado.
+            </p>
+            <div class="acoes-push">
+              <AppButton
+                variant="secondary"
+                icon="send"
+                label="Testar notificação"
+                :loading="push.loading.value && acaoPush === 'testar'"
+                :disable="push.loading.value"
+                @click="testarPush"
+              />
+              <AppButton
+                variant="ghost"
+                icon="notifications_off"
+                label="Desativar"
+                :loading="push.loading.value && acaoPush === 'desativar'"
+                :disable="push.loading.value"
+                @click="desativarPush"
+              />
+            </div>
+          </template>
+
+          <template v-else>
+            <p v-if="push.status.value === STATUS_PUSH.PERMISSAO_NECESSARIA" class="ds-caption q-mt-none q-mb-md">
+              O navegador vai pedir sua permissão para mostrar notificações.
+            </p>
+            <AppButton
+              block
+              icon="notifications_active"
+              label="Ativar notificações"
+              :loading="push.loading.value"
+              @click="ativarPush"
+            />
+          </template>
+
+          <p v-if="push.error.value" class="callout callout--alerta callout__texto q-mt-md q-mb-none" role="alert">
+            {{ push.error.value }}
+          </p>
+          <p v-else-if="mensagemPush" class="ds-caption q-mt-md q-mb-none" role="status">
+            {{ mensagemPush }}
+          </p>
+        </AppCard>
+
         <!-- Configuração de lembretes -->
-        <AppCard title="Lembrar aniversários" icon="schedule" class="ds-animate-in" style="animation-delay: 60ms">
+        <AppCard title="Lembrar aniversários" icon="schedule" class="ds-animate-in" style="animation-delay: 120ms">
           <div v-for="opcao in OPCOES_ANTECEDENCIA" :key="opcao.valor" class="ds-row">
             <span class="ds-row__main ds-body">{{ opcao.label }}</span>
             <q-toggle
@@ -67,7 +127,7 @@
         </AppCard>
 
         <!-- Notificações do navegador -->
-        <AppCard title="Notificações" icon="notifications_active" class="ds-animate-in" style="animation-delay: 120ms">
+        <AppCard title="Notificações" icon="notifications_active" class="ds-animate-in" style="animation-delay: 180ms">
           <div v-if="aviso" class="callout" :class="`callout--${aviso.tom}`">
             <q-icon :name="aviso.icone" size="20px" class="callout__icone" />
             <p class="callout__texto">{{ aviso.texto }}</p>
@@ -97,8 +157,8 @@
           </div>
 
           <p class="ds-caption q-mb-none q-mt-md">
-            As notificações aparecem apenas quando o app é aberto ou está aberto.
-            Com o app fechado, nenhum aviso é enviado.
+            Estes lembretes aparecem apenas quando o app é aberto ou está aberto.
+            Para ser avisado com o app fechado, ative as notificações de aniversário.
           </p>
         </AppCard>
       </div>
@@ -107,12 +167,14 @@
 </template>
 
 <script>
-import { defineComponent, computed, ref } from 'vue'
-import useLembretes, { OPCOES_ANTECEDENCIA } from 'src/composables/useLembretes'
+import { defineComponent, computed, ref, onMounted } from 'vue'
+import useLembretes, { OPCOES_ANTECEDENCIA, verificar } from 'src/composables/useLembretes'
+import usePushNotifications, { STATUS_PUSH } from 'src/composables/usePushNotifications'
 import { STATUS } from 'src/services/notificacoes/suporte'
 import AppCard from 'components/ui/AppCard.vue'
 import AppButton from 'components/ui/AppButton.vue'
 import AppAvatar from 'components/ui/AppAvatar.vue'
+import AppBadge from 'components/ui/AppBadge.vue'
 import EmptyState from 'components/ui/EmptyState.vue'
 
 // Mensagens para os casos em que não é possível ativar notificações.
@@ -134,14 +196,51 @@ const MENSAGENS = {
   }
 }
 
+// Estados do push em que não há ação possível (ou a ação é fora do app).
+const MENSAGENS_PUSH = {
+  [STATUS_PUSH.SEM_SUPORTE]: {
+    tom: 'neutro',
+    icone: 'notifications_off',
+    texto: 'Este navegador não suporta notificações push. Tente pelo Chrome, Edge, Firefox ou Safari atualizados.'
+  },
+  [STATUS_PUSH.IOS_INSTALAR]: MENSAGENS[STATUS.IOS_INSTALAR],
+  [STATUS_PUSH.CONFIGURACAO]: {
+    tom: 'alerta',
+    icone: 'error_outline',
+    texto: 'As notificações de aniversário ainda não foram configuradas neste app. Avise quem cuida dele.'
+  },
+  [STATUS_PUSH.BLOQUEADO]: MENSAGENS[STATUS.NEGADO]
+}
+
 export default defineComponent({
   name: 'PageAvisos',
-  components: { AppCard, AppButton, AppAvatar, EmptyState },
+  components: { AppCard, AppButton, AppAvatar, AppBadge, EmptyState },
   setup () {
     const lembretes = useLembretes()
     const solicitando = ref(false)
     const status = computed(() => lembretes.estado.statusNotificacoes)
     const aviso = computed(() => MENSAGENS[status.value] || null)
+
+    const push = usePushNotifications()
+    const acaoPush = ref('')
+    const mensagemPush = ref('')
+    const avisoPush = computed(() => MENSAGENS_PUSH[push.status.value] || null)
+
+    onMounted(() => push.refresh())
+
+    async function executarPush (acao, fn, sucesso) {
+      acaoPush.value = acao
+      mensagemPush.value = ''
+      const ok = await fn()
+      if (ok) mensagemPush.value = sucesso
+      acaoPush.value = ''
+      // A permissão é compartilhada com os lembretes locais: atualiza o outro card.
+      verificar()
+    }
+
+    const ativarPush = () => executarPush('ativar', push.subscribe, 'Notificações ativadas neste aparelho.')
+    const desativarPush = () => executarPush('desativar', push.unsubscribe, 'Notificações desativadas neste aparelho.')
+    const testarPush = () => executarPush('testar', push.testNotification, 'Notificação de teste enviada. Ela deve chegar em instantes.')
 
     async function ativar () {
       solicitando.value = true
@@ -159,7 +258,15 @@ export default defineComponent({
       status,
       aviso,
       solicitando,
-      ativar
+      ativar,
+      push,
+      STATUS_PUSH,
+      avisoPush,
+      acaoPush,
+      mensagemPush,
+      ativarPush,
+      desativarPush,
+      testarPush
     }
   }
 })
@@ -238,6 +345,14 @@ export default defineComponent({
   flex-shrink: 0;
   border-radius: var(--ds-radius-full);
   background: var(--ds-color-primary);
+}
+
+/* ---------- Push ---------- */
+
+.acoes-push {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
 }
 
 /* ---------- Callout ---------- */

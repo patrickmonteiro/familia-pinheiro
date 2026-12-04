@@ -8,6 +8,7 @@
 
 /* eslint-env node */
 const ESLintPlugin = require('eslint-webpack-plugin')
+const { AniversariosJsonPlugin } = require('./scripts/aniversarios-json')
 const { configure } = require('quasar/wrappers')
 
 module.exports = configure(function (ctx) {
@@ -49,6 +50,13 @@ module.exports = configure(function (ctx) {
     build: {
       vueRouterMode: 'history', // available values: 'hash', 'history'
 
+      // Notificações push (Worker em cloudflare/). Definidas no ambiente de build
+      // (variáveis de ambiente do Netlify). Vazias = card mostra "erro de configuração".
+      env: {
+        PUSH_API_URL: process.env.PUSH_API_URL || '',
+        VAPID_PUBLIC_KEY: process.env.VAPID_PUBLIC_KEY || ''
+      },
+
       // transpile: false,
       // publicPath: '/',
 
@@ -71,6 +79,10 @@ module.exports = configure(function (ctx) {
       chainWebpack (chain) {
         chain.plugin('eslint-webpack-plugin')
           .use(ESLintPlugin, [{ extensions: ['js', 'vue'] }])
+
+        // Publica /aniversarios.json (lido pelo Worker de notificações).
+        chain.plugin('aniversarios-json')
+          .use(AniversariosJsonPlugin)
       }
     },
 
@@ -149,8 +161,11 @@ module.exports = configure(function (ctx) {
       workboxPluginMode: 'GenerateSW', // 'GenerateSW' or 'InjectManifest'
       // skipWaiting: a versão nova assume sozinha (o app recarrega em
       // register-service-worker.js). Sem isso, PWAs abertos ficavam presos na antiga.
+      // importScripts: acrescenta ao service worker gerado os eventos de Web Push
+      // (push, notificationclick) de public/push-sw.js. Continua sendo um único SW.
       workboxOptions: {
-        skipWaiting: true
+        skipWaiting: true,
+        importScripts: ['push-sw.js']
       }, // only for GenerateSW
 
       // Cor do bloco do Windows (o ícone tem fundo claro; o padrão do Quasar é preto)

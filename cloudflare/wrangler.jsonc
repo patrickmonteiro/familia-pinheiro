@@ -1,0 +1,44 @@
+{
+  // Worker de notificações push da Família Pinheiro.
+  // Deploy independente do frontend (Netlify). Ver README.md.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "familia-pinheiro-push",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+
+  // 11:00 UTC = 08:00 em Brasília (America/Sao_Paulo é UTC-3 o ano todo,
+  // sem horário de verão desde 2019). Se o horário de verão voltar, ajuste aqui.
+  "triggers": {
+    "crons": ["0 11 * * *"]
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "familia-pinheiro-push",
+      // Substitua pelo id retornado por `npx wrangler d1 create familia-pinheiro-push`.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // Limites por IP/inscrição. O período aceito pela Cloudflare é 10 ou 60 s.
+  // namespace_id é um número qualquer, único na sua conta.
+  "ratelimits": [
+    { "name": "RATE_LIMITER", "namespace_id": "4101", "simple": { "limit": 10, "period": 60 } },
+    { "name": "TEST_RATE_LIMITER", "namespace_id": "4102", "simple": { "limit": 3, "period": 60 } }
+  ],
+
+  // Valores públicos. Segredos (VAPID_PRIVATE_KEY, ADMIN_TOKEN) NUNCA vão aqui:
+  // use `npx wrangler secret put` (produção) e .dev.vars (local).
+  "vars": {
+    "BIRTHDAYS_JSON_URL": "https://familia-pinheiro.netlify.app/aniversarios.json",
+    "ALLOWED_ORIGINS": "https://familia-pinheiro.netlify.app",
+    "APP_URL": "https://familia-pinheiro.netlify.app",
+    "VAPID_SUBJECT": "https://familia-pinheiro.netlify.app",
+    // Cole aqui a chave PÚBLICA gerada por `npm run vapid` (a mesma do Netlify).
+    "VAPID_PUBLIC_KEY": ""
+  }
+}

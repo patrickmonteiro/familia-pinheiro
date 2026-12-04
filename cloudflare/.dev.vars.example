@@ -1,0 +1,7 @@
+# Copie para .dev.vars (ignorado pelo git) e preencha. Usado só por `npm run dev`.
+# Em produção, use `npx wrangler secret put NOME`.
+VAPID_PRIVATE_KEY=
+ADMIN_TOKEN=
+# Opcional no desenvolvimento local: libera o Quasar dev server.
+ALLOWED_ORIGINS=http://localhost:8080,https://familia-pinheiro.netlify.app
+VAPID_PUBLIC_KEY=

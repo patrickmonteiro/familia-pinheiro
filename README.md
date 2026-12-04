@@ -12,6 +12,14 @@ yarn
 quasar dev
 ```
 
+### Run the unit tests
+```bash
+yarn test
+```
+
+### Push notifications
+The daily birthday push notifications are sent by a Cloudflare Worker in [`cloudflare/`](cloudflare/README.md), which is deployed separately from the Netlify frontend.
+
 ### Lint the files
 ```bash
 yarn run lint

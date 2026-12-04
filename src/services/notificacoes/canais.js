@@ -7,18 +7,13 @@ import { STATUS, statusNotificacoes } from './suporte'
 //
 //   { nome: string, entregar (aviso) => Promise<boolean> }
 //
-// Hoje existe apenas o canal "navegador" (Notification API), que só funciona com
+// Aqui existe apenas o canal "navegador" (Notification API), que só funciona com
 // o app ABERTO: não há agendamento em segundo plano.
 //
-// Integração futura com Web Push (FCM ou OneSignal):
-// - O envio com o app fechado parte de um servidor, não deste módulo. No front,
-//   o trabalho será inscrever o dispositivo (getToken / OneSignal.login) quando a
-//   permissão for concedida e enviar a inscrição ao backend.
-// - Isso exige trocar `pwa.workboxPluginMode` para 'InjectManifest' em
-//   quasar.conf.js e tratar os eventos `push`/`notificationclick` em
-//   src-pwa/custom-service-worker.js.
-// - O histórico de duplicidade (chave pessoa|data|antecedência em useLembretes)
-//   pode ser reaproveitado para não repetir no app o que já chegou por push.
+// Os avisos com o app FECHADO vêm do Web Push, que é independente deste módulo:
+// o Worker em cloudflare/ envia às 08h (Brasília), public/push-sw.js mostra a
+// notificação (incluído no SW gerado via workboxOptions.importScripts) e a
+// inscrição do aparelho é gerenciada por src/composables/usePushNotifications.js.
 
 const ICONE = '/icons/icon-192x192.png'
 

@@ -1,0 +1,8 @@
+node_modules
+.wrangler
+# Segredos locais (VAPID_PRIVATE_KEY, ADMIN_TOKEN). Nunca versionar.
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
